@@ -1,6 +1,7 @@
 import dctkit as dt
 
 from dctkit.mesh import simplex as spx
+from dctkit.mesh.complex import Complex
 from dctkit.math import spmm
 import numpy.typing as npt
 from jax import Array
@@ -23,7 +24,7 @@ class Cochain():
         coeffs: array of the coefficients of the cochain.
     """
 
-    def __init__(self, dim: int, is_primal: bool, complex: spx.SimplicialComplex,
+    def __init__(self, dim: int, is_primal: bool, complex: spx.SimplicialComplex | Complex,
                  coeffs: npt.NDArray | Array):
         self.dim = dim
         self.complex = complex
@@ -70,7 +71,7 @@ for is_primal_ in categories:
 class CochainP(Cochain):
     """Class for primal cochains."""
 
-    def __init__(self, dim: int, complex: spx.SimplicialComplex,
+    def __init__(self, dim: int, complex: spx.SimplicialComplex | Complex,
                  coeffs: npt.NDArray | Array):
         super().__init__(dim, True, complex, coeffs)
 
@@ -78,7 +79,7 @@ class CochainP(Cochain):
 class CochainD(Cochain):
     """Class for dual cochains."""
 
-    def __init__(self, dim: int, complex: spx.SimplicialComplex,
+    def __init__(self, dim: int, complex: spx.SimplicialComplex | Complex,
                  coeffs: npt.NDArray | Array):
         super().__init__(dim, False, complex, coeffs)
 
@@ -251,25 +252,16 @@ def coboundary(c: Cochain) -> Cochain:
     Returns:
         the cochain obtained by taking the coboundary of c.
     """
-    # initialize dc
-    dc = Cochain(dim=c.dim + 1, is_primal=c.is_primal, complex=c.complex,
-                 coeffs=jnp.empty_like(c.coeffs, dtype=dt.float_dtype))
-
-    # apply coboundary matrix (transpose of the primal boundary matrix) to the
-    # array of coefficients of the cochain.
-    if c.is_primal:
-        # get the appropriate (primal) boundary matrix
-        cbnd_coo = c.complex.boundary[c.dim + 1]
-        dc.coeffs = spmm.spmm(cbnd_coo, c.coeffs, transpose=True,
-                              shape=c.complex.S[c.dim+1].shape[0])
-    else:
-        # FIXME: change sign of the boundary before applying it?
-        bnd_coo = c.complex.boundary[c.complex.dim - c.dim]
-        dc.coeffs = spmm.spmm(bnd_coo, c.coeffs,
-                              transpose=False,
-                              shape=c.complex.S[c.complex.dim-c.dim-1].shape[0])
-        dc.coeffs *= (-1)**(c.complex.dim - c.dim)
-    return dc
+    mesh = c.complex
+    degree = c.dim + 1 if c.is_primal else mesh.dim - c.dim
+    boundary = mesh.boundary[degree]
+    output_degree = degree if c.is_primal else degree - 1
+    size = (mesh.counts[output_degree] if isinstance(mesh, Complex)
+            else mesh.S[output_degree].shape[0])
+    coeffs = spmm.spmm(boundary, jnp.asarray(c.coeffs), transpose=c.is_primal, shape=size)
+    if not c.is_primal:
+        coeffs *= (-1)**degree
+    return Cochain(c.dim + 1, c.is_primal, mesh, coeffs)
 
 
 def star(c: Cochain) -> Cochain:
