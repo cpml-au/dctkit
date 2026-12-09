@@ -220,13 +220,11 @@ The proof of the previous Theorem (see proof of Theorem 65.1 of {ref}`[10] <munk
 
 The following result is a practical consequence of the previous statements {ref}`[9] <schulz2020convergence>`, {ref}`[3] <desbrun2005discrete>`.
 
-**Theorem 3.** Given a primal $n$-complex, the matrix representation of the boundary operator on primal $p$-cells $\mathsf{A}_p$ is the transpose of the (matrix representation of the) boundary operator on dual $(n - p - 1)$-cells ${\mathsf{A}^*_{n-p-1}}$, *i.e.*
+**Theorem 3.** Let $\mathsf{A}_p$ be the boundary matrix on primal $p$-cells of an $n$-dimensional complex, with $1 \le p \le n$. Under the orientation convention of Definition 10, the boundary matrix on dual $(n-p+1)$-cells is
 
-$$\mathsf{A}_p = (-1)^{p+1}( {\mathsf{A}^{\star}_{n-p-1}})^T,$$
+$$\mathsf{A}^\star_{n-p+1} = (-1)^p (\mathsf{A}_p)^T.$$
 
-or equivalently
-
-$$\mathsf{A}^\star_{n-p-1} = (-1)^{p+1} \mathsf{A}^T_p$$
+Indeed, a primal $(p-1)$-face is dual to an $(n-p+1)$-cell. Its primal $p$-cofaces correspond to the dual $(n-p)$-cells in its boundary, and the sign from Definition 10 is $(-1)^{(p-1)+1}=(-1)^p$.
 
 All these relations can be summarized by the following diagram, in which $\star$ is the **discrete Hodge star** (introduced formally in the next section) which allows us to pass from a primal $p$-cell to its corresponding dual $(n-p)$-cell.
 
@@ -273,7 +271,7 @@ $$
 0 & 1 & -1 & 0 & 0\\
 0 & 0 & 1 & -1 & 1\\
 \end{bmatrix}, \quad
-\star \mathsf{A}_2 = \begin{bmatrix}
+\mathsf{A}^\star_2 = \begin{bmatrix}
 1 & -1 & 0& 0\\
 0 & 1 & -1 & 0\\
 0 & 0 & 1 & -1\\
@@ -399,19 +397,19 @@ The idea of this definition comes from {ref}`[2] <hirani2003discrete>` and {ref}
 
 Note that in this case, the manifold $M$ can be defined as an open (continuous) interval containing the 1-simplicial complex $K$[^2]. To keep the notation concise, in this context we will use the same notation for the 0-simplices and their one-dimensional coordinates.
 
-**Parabolic flat.** In this case, we define, for $x \in (\sigma^0_{i}, \sigma_{i+1}^0),$
+**Parabolic flat.** Let $x_i$ be the coordinate of vertex $\sigma_i^0$, and let $c_i=c^0(\sigma_i^0)$ be its cochain value as in {eq}`dec-eq-cochain-def`. On the edge $\sigma_i^1$ oriented from $x_i$ to $x_{i+1}$, the interpolated one-form is
 
 $$
-\mathcal{I}^1(c^0) := \bigg ( \frac{c^0(\sigma^{i+1}_0) - c^0(\sigma^{i}_0)}{\sigma_{i+1}^0 - \sigma_{i}^0} x  + c^0(\sigma^{i}_0) -  \frac{c^0(\sigma^{i+1}_0) - c^0(\sigma^{i}_0)}{\sigma_{i+1}^0 - \sigma_{i}^0} \bigg ) \mathrm{d} x,
+\mathcal{I}^1(c^0) = \left(c_i + \frac{c_{i+1}-c_i}{x_{i+1}-x_i}(x-x_i)\right)\,\mathrm{d}x.
 $$
 
-using the notation introduced in {eq}`dec-eq-cochain-def`. Thus, we have
+Integrating along the oriented edge gives
 
 $$
 \begin{aligned}
-\flat^1_{\text{par}}(c^0)(\sigma^i_1) &= \int_{\sigma^1_i} \mathcal{I}^1(c^0)\\
-&= \int_{\sigma_{i}^0}^{\sigma_{i+1}^0} \bigg ( \frac{c^0(\sigma^{i+1}_0) - c^0(\sigma^{i}_0)}{\sigma_{i+1}^0 - \sigma_{i}^0} x  + c^0(\sigma^{i}_0) -  \frac{c^0(\sigma^{i+1}_0) - c^0(\sigma^{i}_0)}{\sigma_{i+1}^0 - \sigma_{i}^0} \bigg ) \mathrm{d} x\\
-& = \frac{c^0(\sigma^{i}_0) + c^0(\sigma^{i+1}_0)}{2} (\sigma_{i+1}^0 - \sigma_{i}^0).
+\flat^1_{\text{par}}(c^0)(\sigma_i^1)
+&= \int_{x_i}^{x_{i+1}} \left(c_i + \frac{c_{i+1}-c_i}{x_{i+1}-x_i}(x-x_i)\right)\,\mathrm{d}x \\
+&= \frac{c_i+c_{i+1}}{2}(x_{i+1}-x_i).
 \end{aligned}
 $$
 
