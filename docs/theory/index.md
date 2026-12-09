@@ -656,7 +656,7 @@ where $u(x,t)$ is the fluid velocity at $(x,t)$ and $\nu$ is the viscosity of th
 $$u_t = -(u^2/2)_x.$$
 
 In the discrete setting, a $1$-simplicial complex models the space, while the time interval is uniformly discretized with step size $\Delta_t$.
-The unknown $U^n$ is the average value of the velocity field at the time $t = n\Delta_t$ in a given dual edge and it is represented as a dual $0$-cochain. The flux $F$ is a primal $0$-cochain such that
+The unknown $U_i^n$ is the average velocity on primal edge $i$ at time $t=n\Delta_t$. It is stored at the corresponding dual vertex, so $U^n$ is a dual $0$-cochain. The flux $F$ is a primal $0$-cochain such that
 
 $$F^n_{i - 1/2} := f(U^n_{i-1}, U^n_i),$$
 
@@ -675,7 +675,7 @@ Explicitly,
 $$f(U^n_{i-1}, U^n_i) = -\frac{(U^n_{i-1})^2 + (U^n_{i})^2}{4} + \nu \frac{U^n_{i} - U^n_{i-1}}{|\star \sigma_{0,i}|}.$$
 
 The parabolic scheme in DEC formulation is equivalent to the Finite Difference Method where the nodes are the dual $0$-simplices of the complex.
-Instead, for the inviscid Burgers' equation we use the *upwind scheme* (more stable than the parabolic scheme), i.e.
+For the inviscid Burgers' equation with nonnegative velocities, the *upwind scheme* uses the state to the left of the interface,
 
 $$F^n := \star \flat^1_{\text{upw}}(-(U^n)^2/2),$$
 
@@ -692,6 +692,42 @@ where $L$ is a characteristic length, $U$ is a characteristic velocity and $T :=
 $$\hat{u}_{\hat{t}} = - \hat{u}\hat{u}_{\hat{x}} + \hat{\nu} \hat{u}_{\hat{x}\hat{x}},$$
 
 where $\hat{\nu} := \nu/{LU}$.
+
+(dec-burgers-wedge-fluxes)=
+#### Centered and upwind fluxes from the wedge product and coboundary
+
+At a fixed time step, consider an interior primal vertex $v$ and its dual edge $e=[L,R]$, oriented from the left cell center to the right. Let $X$ be the dual $0$-cochain of cell-center coordinates, so $(dX)(e)=X_R-X_L=\ell_e$ is the distance between the centers. Write $\widehat q_v$ for the rightward advective flux. With the sign convention above, the total flux in the time update is $F_v=-\widehat q_v+\nu(\star dU)_v$, where $(\star dU)_v=(U_R-U_L)/\ell_e$.
+
+**Centered flux.** Form the dual $0$-cochain $Q=\tfrac12(U\wedge U)$. The wedge of two $0$-cochains multiplies their values pointwise, so $Q_L=U_L^2/2$ and $Q_R=U_R^2/2$. The wedge of a $0$-cochain with a $1$-cochain averages the endpoint values and multiplies by the edge integral. Applying it to $Q$ and $dX$ gives
+
+$$
+(Q\wedge dX)(e)=\frac{Q_L+Q_R}{2}\,\ell_e.
+$$
+
+The Hodge star maps this dual $1$-cochain to the primal vertex $v$ and divides by $\ell_e$. The resulting centered flux is the average of the two physical fluxes,
+
+$$
+\widehat q_{\mathrm{cen},v}=[\star(Q\wedge dX)]_v
+=\frac{Q_L+Q_R}{2}=\frac{U_L^2+U_R^2}{4}.
+$$
+
+**Upwind flux.** The coboundary measures the oriented jump $(dQ)(e)=Q_R-Q_L$. For nonnegative velocities, subtracting half the jump from the centered flux selects the upstream (left) state,
+
+$$
+\widehat q_{\mathrm{up},v}
+=[\star(Q\wedge dX)]_v-\frac{\ell_e}{2}(\star dQ)_v
+=\frac{Q_L+Q_R}{2}-\frac{Q_R-Q_L}{2}=\frac{U_L^2}{2}.
+$$
+
+For nonpositive velocities, adding half the jump selects $Q_R$. For velocities of either sign, split $Q=Q^++Q^-$ with $Q^+(u)=\tfrac12\max(u,0)^2$ and $Q^-(u)=\tfrac12\min(u,0)^2$. Subtract half the jump of $Q^+$ and add half the jump of $Q^-$ to the centered flux. This yields the Engquist–Osher flux {ref}`[19] <engquist1981one>`,
+
+$$
+\widehat q_{\mathrm{EO},v}
+=[\star(Q\wedge dX)]_v-\frac{\ell_e}{2}[\star d(Q^+-Q^-)]_v
+=Q^+(U_L)+Q^-(U_R).
+$$
+
+Each choice gives one flux $F_v$ shared by the two neighboring primal edges. In the update $U^{n+1}=U^n+\Delta_t\,\star dF^n$, the primal coboundary takes the right endpoint flux minus the left on each cell, and the Hodge star divides by the cell length.
 
 [^1]: For a formal definition of a discrete vector field, see Definitions 5.1.1 and 5.1.2 in {ref}`[2] <hirani2003discrete>`.
 
@@ -754,3 +790,6 @@ where $\hat{\nu} := \nu/{LU}$.
 
 (audoly2010elasticity)=
 **[18]** Basile Audoly, Yves Pomeau. *Elasticity and Geometry: From Hair Curls to the Non-linear Response of Shells*. Oxford University Press, 2010. [Authors’ table of contents](https://www.lmm.jussieu.fr/~audoly/research/AudolyPomeau_TOC.html)
+
+(engquist1981one)=
+**[19]** Björn Engquist, Stanley Osher. *One-sided difference approximations for nonlinear conservation laws*. Mathematics of Computation 36, 321–351, 1981. [Article](https://doi.org/10.1090/S0025-5718-1981-0606500-X)
