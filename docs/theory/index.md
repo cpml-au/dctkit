@@ -194,15 +194,15 @@ Note that this choice is crucial: if we change the orientation rule, we will als
 
 We wish to define the dual boundary $\partial^{\star}$ in order to also have a dual coboundary $d^\star$ obtained by the relation
 
-$$\langle\langle d^\star \alpha, \star \beta \rangle\rangle = \langle\langle \alpha, \partial^\star  \!\beta \rangle\rangle.$$
+$$\langle\langle d^\star \alpha, \star \beta \rangle\rangle = \langle\langle \alpha, \partial^\star(\star \beta) \rangle\rangle.$$
 
-We have to take care about the sign of the dual boundary, as stated in {ref}`[9] <schulz2020convergence>`. The following definition {ref}`[9] <schulz2020convergence>` is consistent with our orientation rule.
+We use the orientation convention of Definition 2.3 in {ref}`[9] <schulz2020convergence>`.
 
-**Definition 10.** The **dual boundary operator** $\partial_p^*: \mathcal{C}_p(\star K, \mathbb{R}) \rightarrow \mathcal{C}_{p-1}(\star K, \mathbb{R})$ is the linear operator such that
+**Definition 10.** Let $\tau$ be an oriented primal $(n-p)$-simplex of an $n$-dimensional complex $K$, so its dual cell $\star\tau$ has dimension $p$. The **dual boundary operator** $\partial_p^\star: \mathcal{C}_p(\star K, \mathbb{R}) \rightarrow \mathcal{C}_{p-1}(\star K, \mathbb{R})$ acts on this cell by
 
-$$\partial_p^\star \star\!\tau = (-1)^{p+1} \sum_{\eta \succ \tau} \star \eta,$$
+$$\partial_p^\star(\star\tau) = (-1)^{n-p+1} \sum_{\substack{\eta \succ \tau \\ \dim\eta = n-p+1}} \star\eta.$$
 
-where $\star \tau$ is an arbitrary dual $p$-simplex and $\eta$ is a dual $(p+1)$-simplex oriented in order to induce a consistent orientation on $\tau$.
+Each primal coface $\eta$ in the sum is oriented so that it induces the chosen orientation on its face $\tau$. Its dual $\star\eta$ is a $(p-1)$-cell.
 
 As we stated previously, the definition of the dual coboundary operator is straightforward now. The following result {ref}`[10] <munkres2018elements>`, {ref}`[11] <milicchio2008codimension>`, called *Poincaré duality*, gives us an explicit relation between primal coboundary and dual boundary.
 
@@ -665,7 +665,7 @@ $$F^n_{i - 1/2} := f(U^n_{i-1}, U^n_i),$$
 where $f$ is some numerical flux function (as in the Finite Volume Method schemes). The forward Euler method is chosen to treat the term $u_t$.
 The discrete version of Burgers' equation reads in general
 
-$$U^{n+1}_i = U^n_i - \Delta_t(\star dF^n)_i.$$
+$$U^{n+1}_i = U^n_i + \Delta_t(\star dF^n)_i.$$
 
 The choice of the numerical flux function leads to different numerical schemes. For the viscous Burgers' equation, a popular choice is the *parabolic scheme*, i.e.
 
