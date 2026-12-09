@@ -26,7 +26,6 @@ class SimplicialComplex:
         dim (int): dimension of the complex.
         S (list): list where each entry p is a matrix containing the IDs of the
             nodes belonging to each p-simplex.
-        edge_vertices (npt.NDArray): rows of S[0] for the tail and head of each edge.
         circ (list): list where each entry p is a matrix containing the
             coordinates of the circumcenters (cols) of all the p-simplexes (rows).
         boundary (list): list of the boundary matrices at all dimensions (0..dim-1).
@@ -71,14 +70,14 @@ class SimplicialComplex:
         """Compute all the COO representations of the boundary matrices."""
         self.boundary = sl.ShiftedList([None] * self.dim, -1)
         self.simplices_faces = sl.ShiftedList([None] * self.dim, -1)
-        for p in range(self.dim, 0, -1):
-            boundary, self.S[p - 1], faces_ordered = compute_boundary_COO(self.S[p])
-            self.boundary[p] = boundary
-            self.simplices_faces[p] = compute_simplices_faces(self.S[p], faces_ordered)
-            if p == 1:
-                vertex_rows, edge_ids, signs = boundary
-                self.edge_vertices = np.empty_like(self.S[1])
-                self.edge_vertices[edge_ids, (signs > 0).astype(np.intp)] = vertex_rows
+        for p in range(self.dim):
+            boundary, vals, faces_ordered = compute_boundary_COO(self.S[self.dim - p])
+            self.boundary[self.dim - p] = boundary
+            self.S[self.dim - p - 1] = vals
+            # NOTE: the cofaces of a simplex can be determined by the coboundary matrix
+            # maybe we do not really need to store simplices_faces...
+            self.simplices_faces[self.dim - p] = compute_simplices_faces(
+                self.S[self.dim - p], faces_ordered)
 
     def get_complex_boundary_simplices_indices(self):
         """Finds boundary k-simplices IDs for any k=0,...,dim."""
@@ -718,7 +717,10 @@ def compute_boundary_COO(S: npt.NDArray) -> Tuple[list, npt.NDArray, npt.NDArray
         each p-simplex (rows) counted with repetition and ordered lexicographically.
 
     """
-    num_simplices, nodes_per_simplex = S.shape
+    # number of p-simplices
+    num_simplices = S.shape[0]
+    # nodes per p-simplex = p + 1
+    nodes_per_simplex = S.shape[1]
 
     N = num_simplices * nodes_per_simplex
 
@@ -756,7 +758,10 @@ def compute_boundary_COO(S: npt.NDArray) -> Tuple[list, npt.NDArray, npt.NDArray
     column_index = faces_ordered[:, -1]
     faces = faces_ordered[:, :-2]
 
-    # Each COO row is the index of the face in the sorted list of distinct faces.
+    # compute the matrix obtained from faces removing the duplicate rows and mantaining
+    # the lexicographically order (unique faces) and the vector of occurences for each
+    # non-duplicate row (rows_index); e.g. if faces = [[1,2];[1,3];[1,3];[1,4]],
+    # then unique_faces = [[1,2]; [1,3]; [1,4]] and rows_index = [0; 1; 1; 2]
     unique_faces, rows_index = np.unique(faces, axis=0, return_inverse=True)
     rows_index = rows_index.astype(dtype=dctkit.int_dtype)
     boundary_COO = [rows_index, column_index, values]

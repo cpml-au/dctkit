@@ -1,44 +1,8 @@
 import numpy as np
-import jax
-import jax.numpy as jnp
-import pytest
 import dctkit
-from dctkit.math.spmm import spmm
-from dctkit.mesh import simplex, util
+from dctkit.mesh import util
 from dctkit.dec import cochain as C
 from dctkit.experimental.coboundary_closure import coboundary_closure
-
-
-@pytest.mark.parametrize("cells", [
-    [[4, 0], [1, 4], [1, 0]],  # Shuffled, reversed edges with gaps in the vertex IDs.
-    [[0, 1, 2], [1, 3, 2]],
-    [[0, 1, 2, 4], [1, 3, 2, 4]],
-])
-def test_edge_coboundary_matches_coo(setup_test, cells):
-    points = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]])
-    mesh = simplex.SimplicialComplex(np.array(cells), points)
-    np.testing.assert_array_equal(mesh.S[0].ravel()[mesh.edge_vertices], mesh.S[1])
-    n_vertices, n_edges = len(mesh.S[0]), len(mesh.S[1])
-    boundary = mesh.boundary[1]
-    rng = np.random.default_rng(42)
-
-    for is_primal in (True, False):
-        size = n_vertices if is_primal else n_edges
-        degree = 0 if is_primal else mesh.dim - 1
-
-        def coboundary(values):
-            return C.coboundary(C.Cochain(degree, is_primal, mesh, values)).coeffs
-
-        integer_values = jnp.arange(size, dtype=jnp.uint8)[:, None]
-        tensor_values = jnp.asarray(rng.normal(size=(size, 2, 3)))
-        for values in (integer_values, tensor_values):
-            if is_primal:
-                expected = spmm(boundary, values, transpose=True, shape=n_edges)
-            else:
-                expected = -spmm(boundary, values, shape=n_vertices)
-            actual = jax.jit(coboundary)(values)
-            assert actual.dtype == expected.dtype
-            np.testing.assert_allclose(actual, expected, rtol=1e-14, atol=1e-14)
 
 
 def test_coboundary(setup_test):
