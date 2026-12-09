@@ -17,9 +17,11 @@ sphinx:
 #   - pdf
 
 build:
-  os: "ubuntu-20.04"
+  os: "ubuntu-24.04"
+  apt_packages:
+    - pandoc
   tools:
-    python: "mambaforge-4.10"
+    python: "miniforge3-25.11"
   jobs:
     # RTD does a shallow clone without tags, which makes setuptools-scm fall
     # back to 0.0.0. Fetch full history and tags so the real version is used.
