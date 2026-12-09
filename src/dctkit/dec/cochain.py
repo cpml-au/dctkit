@@ -251,25 +251,27 @@ def coboundary(c: Cochain) -> Cochain:
     Returns:
         the cochain obtained by taking the coboundary of c.
     """
-    # initialize dc
-    dc = Cochain(dim=c.dim + 1, is_primal=c.is_primal, complex=c.complex,
-                 coeffs=jnp.empty_like(c.coeffs, dtype=dt.float_dtype))
-
-    # apply coboundary matrix (transpose of the primal boundary matrix) to the
-    # array of coefficients of the cochain.
-    if c.is_primal:
-        # get the appropriate (primal) boundary matrix
-        cbnd_coo = c.complex.boundary[c.dim + 1]
-        dc.coeffs = spmm.spmm(cbnd_coo, c.coeffs, transpose=True,
-                              shape=c.complex.S[c.dim+1].shape[0])
+    mesh = c.complex
+    degree = c.dim + 1 if c.is_primal else mesh.dim - c.dim
+    boundary = mesh.boundary[degree]
+    if degree == 1 and hasattr(mesh, "edge_vertices"):
+        tail, head = mesh.edge_vertices.T
+        # Match multiplication by the signed incidence entries, including for integers.
+        values = jnp.asarray(c.coeffs, dtype=jnp.result_type(c.coeffs, boundary[2]))
+        if c.is_primal:
+            coeffs = values[head] - values[tail]
+        else:
+            # The dual coboundary at this degree is minus the primal boundary.
+            shape = (mesh.S[0].shape[0], *values.shape[1:])
+            coeffs = jnp.zeros(shape, dtype=values.dtype)
+            coeffs = coeffs.at[tail].add(values).at[head].add(-values)
     else:
-        # FIXME: change sign of the boundary before applying it?
-        bnd_coo = c.complex.boundary[c.complex.dim - c.dim]
-        dc.coeffs = spmm.spmm(bnd_coo, c.coeffs,
-                              transpose=False,
-                              shape=c.complex.S[c.complex.dim-c.dim-1].shape[0])
-        dc.coeffs *= (-1)**(c.complex.dim - c.dim)
-    return dc
+        output_degree = degree if c.is_primal else degree - 1
+        coeffs = spmm.spmm(boundary, c.coeffs, transpose=c.is_primal,
+                           shape=mesh.S[output_degree].shape[0])
+        if not c.is_primal:
+            coeffs *= (-1)**degree
+    return Cochain(c.dim + 1, c.is_primal, mesh, coeffs)
 
 
 def star(c: Cochain) -> Cochain:
