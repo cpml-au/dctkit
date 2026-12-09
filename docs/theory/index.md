@@ -453,19 +453,19 @@ Notice that all the discrete theory developed so far should be properly extended
 For example, the coboundary of vector-valued cochains can be seen as the discrete version of the exterior covariant derivative {ref}`[15] <berwick2021discrete>`.
 Since not all the operators will be of our interest for vector-valued cochains, we are not going to present their formal extension here. For further information, we refer the reader to {ref}`[15] <berwick2021discrete>`.
 
-**Coboundary of a Vector-Valued Cochain.** A natural way to define the coboundary of a vector-valued cochain is “component-wise”, in the sense that if $\mathbf{c}^p = \sum_i \mathbf{c}^p(\sigma^i_p)  \sigma^i_p$ is a vector-valued $p$-cochain and $d$ is the usual coboundary operator for scalar-valued cochains, then
+**Coboundary of a Vector-Valued Cochain.** We use the trivial vector bundle with fiber $V$ and choose the trivial connection in its product frame. In this frame the coboundary acts componentwise. If $\mathbf{c}^p = \sum_i \mathbf{c}^p(\sigma^i_p)  \sigma^i_p$ is a vector-valued $p$-cochain and $d$ is the usual coboundary operator for scalar-valued cochains, then
 
 $$d \mathbf{c}^p := \sum_i \mathbf{c}^p(\sigma^i_p) d \sigma^p_i.$$ (dec-cobvec)
 
 Geometrically, we are adding up the contributions of basic $p$-cochains to obtain a $(p+1)$-cochain. On the contrary, we also want to preserve the relationship between the continuous and discrete settings, in the sense that vector-valued cochains should be the discrete counterpart of vector-valued differential forms.
 
-Berwick-Evans et al. {ref}`[15] <berwick2021discrete>` defined the discrete exterior covariant derivative and in the special case of trivial bundles this coincides with {eq}`dec-cobvec`. Their definition of a discrete $d_\nabla$ is
+For a general discrete connection, Berwick-Evans et al. {ref}`[15] <berwick2021discrete>` define the exterior covariant derivative $d_\nabla$ by
 
 $$
 \langle d_\nabla \alpha, [0,\dots, k] \rangle_0 := U_{01}\langle \alpha, [1,\dots,k] \rangle_1 + \sum_{i=1}^k (-1)^i \langle \alpha, [0, \dots, \hat{i}, \dots, k] \rangle_0,
 $$
 
-where the $0$ and $1$ subscripts describe where the vector is transported through the discrete parallel transport $U_{01}: \mathcal{V}_1 \rightarrow \mathcal{V}_0$ and $\sigma^k = [0,\dots, k]$ is a general ordered $k$-simplex. Since in the case of trivial bundles we have a common vector space $\mathcal{V}$, we have $U_{ij} = id_{\mathcal{V}}$ for any $i \neq j$, thus we can disregard subscripts. We have
+where $\sigma^k = [0,\dots,k]$ is an ordered $k$-simplex, the subscripts label the vertex fibers, and $U_{01}: \mathcal{V}_1 \rightarrow \mathcal{V}_0$ transports a vector from vertex $1$ to vertex $0$. In the chosen frame, the trivial connection gives $U_{ij} = \mathrm{id}_V$ on every oriented edge. We can therefore omit the fiber subscripts and obtain
 
 $$
 \begin{aligned}
