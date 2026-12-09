@@ -201,7 +201,6 @@ class SimplicialComplex:
 
         # loop over simplices at all dimensions
         for p in range(self.dim, 0, -1):
-            num_p, _ = self.simplices_faces[p].shape
 
             if p == 1:
                 # circ_pm1 = circumcenters of the (p-1)-simplices and the circumcenters
@@ -211,31 +210,33 @@ class SimplicialComplex:
             else:
                 circ_pm1 = self.circ[p - 1]
                 num_pm1, _ = self.S[p - 1].shape
+            # (num_p, p+1) IDs of the boundary (p-1)-simplices of each p-simplex
+            face_id = self.simplices_faces[p]
+            # Distances between circumcenter of each p-simplex and its boundary
+            # (p-1)-simplices
+            length = np.linalg.norm(self.circ[p][:, None, :] - circ_pm1[face_id],
+                                    axis=2)
+
+            # Local index (in the p-simplex) of the vertex opposite to each boundary
+            # (p-1)-simplex: the only vertex of the p-simplex not in the face
+            if p == 1:
+                face_nodes = face_id[:, :, None]
+            else:
+                face_nodes = self.S[p - 1][face_id]
+            in_face = (self.S[p][:, None, :, None] == face_nodes[:, :, None, :]).any(-1)
+            opp_vert_index = np.argmin(in_face, axis=2)
+
+            # Sign of the dual volume of the boundary (p-1)-simplex = sign of
+            # the barycentric coordinate of the circumcenter of the parent
+            # p-simplex relative to the opposite vertex
+            sign = np.copysign(1, np.take_along_axis(self.bary_circ[p], opp_vert_index,
+                                                     axis=1))
+            # Accumulate the contributions to the dual volumes of the boundary
+            # (p-1)-simplices
             dv = np.zeros(num_pm1, dtype=self.float_dtype)
-            # Loop over p-simplices
-            for i in range(num_p):
-                face_id = self.simplices_faces[p][i, :]
-                # Distances between circumcenter of the p-simplex and the boundary
-                # (p-1)-simplices
-                length = np.linalg.norm(self.circ[p][i, :] - circ_pm1[face_id, :],
-                                        axis=1)
-
-                # Find opposite vertexes to the (p-1)-simplices
-                if p == 1:
-                    opp_vert = np.array(
-                        [list(set(self.S[p][i]) - set(j.flatten())) for j in face_id])
-                else:
-                    opp_vert = np.array([list(set(self.S[p][i]) -
-                                              set(self.S[p - 1][j])) for j in face_id])
-                opp_vert_index = [list(self.S[p][i]).index(j) for j in opp_vert]
-
-                # Sign of the dual volume of the boundary (p-1)-simplex = sign of
-                # the barycentric coordinate of the circumcenter of the parent
-                # p-simplex relative to the opposite vertex
-                sign = np.copysign(1, self.bary_circ[p][i, opp_vert_index])
-                # Update dual volume of the boundary (p-1)-simplex
-                dv[face_id] += sign * (length*self.dual_volumes[p][i] /
-                                       (self.dim - p + 1))
+            np.add.at(dv, face_id.ravel(),
+                      (sign * length * self.dual_volumes[p][:, None] /
+                       (self.dim - p + 1)).ravel())
 
             self.dual_volumes[p - 1] = dv
 
