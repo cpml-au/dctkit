@@ -1,79 +1,71 @@
 # dctkit - Discrete Calculus Toolkit
 
-[![Linting and
-testing](https://github.com/alucantonio/dctkit/actions/workflows/tests.yml/badge.svg)](https://github.com/alucantonio/dctkit/actions/workflows/tests.yml)
+[![Linting and testing](https://github.com/cpml-au/dctkit/actions/workflows/tests.yml/badge.svg)](https://github.com/cpml-au/dctkit/actions/workflows/tests.yml)
 [![Docs](https://readthedocs.org/projects/dctkit/badge/?version=latest)](https://dctkit.readthedocs.io/en/latest/?badge=latest)
 
-<p align="center">
-  <img src="figures/stanford_bunny.png" width="30%" />
-  <img src="figures/cow.png" width="35%" />
-</p>
+![Stanford bunny mesh](figures/stanford_bunny.png)
+![Cow mesh](figures/cow.png)
 
 `dctkit` implements operators from Algebraic Topology, Discrete Exterior Calculus and
 Discrete Differential Geometry to provide a _mathematical language for building discrete physical models_.
 
 Features:
 
-- uses [`jax`](http://github.com/google/jax/) as a backend for numerical computations
-- manipulation of simplicial complexes of any dimension: computation of
-  boundary/coboundary operators, circumcenters, dual/primal volumes
+- uses [JAX](https://github.com/jax-ml/jax) as a backend for numerical computations
+- imports line, triangle, and tetrahedral meshes and computes boundary and coboundary
+  operators, circumcenters, and primal and dual volumes
 - manipulation of (primal/dual) cochains: addition, multiplication by scalar, inner
-  product, coboundary, Hodge star, codifferential, Laplace-de Rham
+  product, wedge product, coboundary, Hodge star, codifferential, Laplace-de Rham
 - manipulation of vector-valued and tensor-valued cochains: discrete vector and tensor
-  fields, sharp operator
+  fields and discrete flat operators
 - interface to the [`pygmo`](https://github.com/esa/pygmo2) optimization library
-- interface to the [`PETSc`](https://petsc.org) non-linear solvers and optimizers
+- optimization with [PETSc TAO](https://petsc.org), plus an experimental SNES
+  nonlinear-solver example
 - routines for solving optimal control problems
 - implementation of discrete physical models: Dirichlet energy, Poisson, Euler's
   Elastica, isotropic linear elasticity
 
 ## Installation
 
-Dependencies should be installed within a `conda` environment. We recommend using
-[`mamba`](https://github.com/mamba-org/mamba) since it is much faster than `conda` at
-solving the environment and downloading the dependencies. To create a suitable
-environment based on the provided `.yaml` file, use the command
+Clone the repository, create the environment with [Mamba](https://github.com/mamba-org/mamba),
+and install dctkit in editable mode.
 
 ```bash
-$ mamba env create -f environment.yaml
+git clone https://github.com/cpml-au/dctkit.git
+cd dctkit
+mamba env create -f environment.yaml
+mamba activate dctkit
+python -m pip install -e .
 ```
 
-Otherwise, update an existing environment using the same `.yaml` file.
-
-After activating the environment, clone the git repository and launch the following command
+Run the tests from the repository root.
 
 ```bash
-$ pip install -e .
+tox
 ```
 
-to install a development version of the `dctkit` library.
-
-Running the tests:
+Build the documentation.
 
 ```bash
-$ tox
+tox -e docs
 ```
 
-Generating the docs:
+Run the Poisson benchmarks.
 
 ```bash
-$ tox -e docs
+sh ./bench/run_bench
 ```
 
-Running the benchmarks:
-
-```bash
-$ sh ./bench/run_bench
-```
-
-The Markdown file `bench_results.md` will be generated containing the results.
+The launcher times SciPy, pygmo, and JAXopt on CPU and also times JAXopt on GPU
+when JAX selects a GPU backend. It writes `bench_results.md` in the current directory.
 
 ## Usage
 
 Read the full [documentation](https://dctkit.readthedocs.io/en/latest/) (including API
 docs).
 
-_Example_: solving discrete Poisson equation in 1D (variational formulation):
+The following example solves the unit-diffusivity Poisson equation
+$-u''=1$ on $[0,1]$ with $u(0)=0$ and the natural boundary condition $u'(1)=0$.
 
 ```python
 import dctkit as dt
@@ -98,7 +90,7 @@ S = util.build_complex_from_mesh(mesh)
 # compute Hodge star operator for later use
 S.get_hodge_star()
 
-# initial guess for the solution vector (coefficients of a primal 0-chain)
+# initial guess for the solution vector (coefficients of a primal 0-cochain)
 # except for the node 0, where the boundary condition is prescribed
 u = jnp.ones(num_nodes-1, dtype=dt.float_dtype)
 
@@ -107,12 +99,11 @@ f = C.CochainP0(complex=S, coeffs=jnp.ones(num_nodes))
 
 # discrete Dirichlet energy with source term
 def energy(u):
-     # zero Dirichlet bc at x=0
-     u = jnp.insert(u, 0, 0.)
-     # wrap JAX array (when calling minimization routine) into a cochain
-     uc = C.CochainP0(complex=S, coeffs=u)
-     du = C.coboundary(uc)
-     return C.inner_product(du, du)-C.inner_product(uc, f)
+    # impose the Dirichlet condition at x=0
+    u = jnp.insert(u, 0, 0.)
+    uc = C.CochainP0(complex=S, coeffs=u)
+    du = C.coboundary(uc)
+    return 0.5 * C.inner(du, du) - C.inner(uc, f)
 
 # set optimization problem
 prb = oc.OptimizationProblem(dim=num_nodes-1, state_dim=num_nodes-1, objfun=energy)
@@ -125,7 +116,7 @@ x = prb.solve(x0=u)
 # add boundary condition
 x = jnp.insert(x, 0, 0.)
 
-plot(x)
+plot(S.node_coords[:, 0], x)
 ```
 
 ## Repositories using dctkit

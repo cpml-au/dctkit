@@ -1,1 +1,14 @@
-hyperfine -i -w 1 -r 5 --export-markdown bench_results.md -L optimizer "scipy cpu","pygmo cpu","jaxopt cpu","jaxopt gpu" "python bench_poisson.py {optimizer}"
+#!/bin/sh
+set -eu
+
+report="$PWD/bench_results.md"
+cd "$(dirname "$0")"
+
+cases="scipy cpu,pygmo cpu,jaxopt cpu"
+backend=$(python -c 'import jax; print(jax.default_backend())')
+if [ "$backend" = gpu ]; then
+    cases="$cases,jaxopt gpu"
+fi
+
+hyperfine -w 1 -r 5 --export-markdown "$report" \
+    -L optimizer "$cases" 'python bench_poisson.py {optimizer}'

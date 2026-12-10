@@ -34,8 +34,8 @@ def bench_poisson(optimizer="scipy", platform="cpu", float_dtype="float32",
     node_coords = S.node_coords
     S.get_hodge_star()
     # extract the IDs of all the boundary nodes
-    S.get_complex_boundary_faces_indices()
-    bnodes = np.unique(S.S[1][S.bnd_faces_indices])
+    S.get_complex_boundary_simplices_indices()
+    bnodes = S.boundary_simplices[0]
 
     gamma = 1000.
 
