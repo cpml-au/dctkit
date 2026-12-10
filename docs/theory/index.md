@@ -477,7 +477,8 @@ $$
 
 thus $d_\nabla$ is the adjoint with respect to chain-cochain pairing of the boundary operator. Since also the coboundary operator defined in {eq}`dec-cobvec` satisfies this property, they must coincide.
 
-### Hirani Flat Operators
+(hirani-flat-operators)=
+### Hirani’s Flats
 
 We report here some of the discrete flat operators defined in {ref}`[2] <hirani2003discrete>` for vector-valued cochains. In the following, $\sigma_k \succ \sigma_l$ is the set of all the $k$-simplices in which the $l$-simplex $\sigma_l$ belongs to (for more details, see {ref}`[2] <hirani2003discrete>`).
 
@@ -643,15 +644,15 @@ $$\mathcal{E}_{\text{LE}} := \frac{1}{2}\langle \mathbf{S}, \mathbf{E} \rangle -
 where $\mathbf{u}$ and $\mathbf{f}$ are the primal vector-valued zero cochains representing, respectively, the dimensionless displacements of the primal nodes and the body force at each primal node.
 
 (dec-sec-dec-fv)=
-### Burgers' equation
+### Burgers equation
 
-Finite Volume (FV) schemes and DEC share a deep structural connection, as both rely on integral formulations of conservation laws over discrete domains. In FV methods, fluxes are computed across control volume interfaces to ensure local conservation. DEC, on the other hand, provides a coordinate-free framework for discretizing differential forms, naturally encoding fluxes through discrete Stokes’ theorem. This correspondence reveals that many FV schemes can be interpreted as specific realizations of DEC, highlighting their common geometric and conservation principles. In this section, we show this link through an illustrative example, Burgers' equation, which is closely related to first-order traffic flow models.
+Finite Volume (FV) schemes and DEC share a deep structural connection, as both rely on integral formulations of conservation laws over discrete domains. In FV methods, fluxes are computed across control volume interfaces to ensure local conservation. DEC, on the other hand, provides a coordinate-free framework for discretizing differential forms, naturally encoding fluxes through discrete Stokes’ theorem. This correspondence reveals that many FV schemes can be interpreted as specific realizations of DEC, highlighting their common geometric and conservation principles. In this section, we show this link through an illustrative example, the Burgers equation, which is closely related to first-order traffic flow models.
 
-In the continuous setting, the general form of the one-dimensional Burgers' equation, also called *viscous Burgers' equation*, reads
+In the continuous setting, the general form of the one-dimensional Burgers equation, also called the *viscous Burgers equation*, reads
 
 $$u_t = - uu_x + \nu u_{xx},$$ (dec-eq-viscidburgers)
 
-where $u(x,t)$ is the fluid velocity at $(x,t)$ and $\nu$ is the viscosity of the fluid. The *inviscid Burgers' equation* is obtained by setting $\nu = 0$ and it is a prototype for conservation equations that can develop *shocks*
+where $u(x,t)$ is the fluid velocity at $(x,t)$ and $\nu$ is the viscosity of the fluid. The *inviscid Burgers equation* is obtained by setting $\nu = 0$ and it is a prototype for conservation equations that can develop *shocks*
 
 $$u_t = -(u^2/2)_x.$$
 
@@ -661,11 +662,11 @@ The unknown $U_i^n$ is the average velocity on primal edge $i$ at time $t=n\Delt
 $$F^n_{i - 1/2} := f(U^n_{i-1}, U^n_i),$$
 
 where $f$ is some numerical flux function (as in the Finite Volume Method schemes). The forward Euler method is chosen to treat the term $u_t$.
-The discrete version of Burgers' equation reads in general
+The discrete version of the Burgers equation reads in general
 
 $$U^{n+1}_i = U^n_i + \Delta_t(\star dF^n)_i.$$
 
-The choice of the numerical flux function leads to different numerical schemes. For the viscous Burgers' equation, a popular choice is the *parabolic scheme*, i.e.
+The choice of the numerical flux function leads to different numerical schemes. For the viscous Burgers equation, a popular choice is the *parabolic scheme*, i.e.
 
 $$F^n := \star \flat^1_{\text{par}}(-(U^n)^2/2) + \nu \star d U^n,$$
 
@@ -675,7 +676,7 @@ Explicitly,
 $$f(U^n_{i-1}, U^n_i) = -\frac{(U^n_{i-1})^2 + (U^n_{i})^2}{4} + \nu \frac{U^n_{i} - U^n_{i-1}}{|\star \sigma_{0,i}|}.$$
 
 The parabolic scheme in DEC formulation is equivalent to the Finite Difference Method where the nodes are the dual $0$-simplices of the complex.
-For the inviscid Burgers' equation with nonnegative velocities, the *upwind scheme* uses the state to the left of the interface,
+For the inviscid Burgers equation with nonnegative velocities, the *upwind scheme* uses the state to the left of the interface,
 
 $$F^n := \star \flat^1_{\text{upw}}(-(U^n)^2/2),$$
 
@@ -683,7 +684,7 @@ where $\flat^1_{\text{upw}} = \mathcal{R}^{\star 0}(I^1_{\text{up}})$ and $I_{\t
 
 $$f(U^n_{i-1}, U^n_i) = -(U^n_{i-1})^2/2.$$
 
-Finally, notice that the dimensionless Burgers' equation is obtained by defining the (dimensionless) variables
+Finally, notice that the dimensionless Burgers equation is obtained by defining the (dimensionless) variables
 
 $$\hat{x} := \frac{x}{L}, \quad \hat{t} := \frac{t}{T}, \quad \hat{u} := \frac{u}{U},$$
 
