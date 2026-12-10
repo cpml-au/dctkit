@@ -3,8 +3,7 @@
 [![Linting and testing](https://github.com/cpml-au/dctkit/actions/workflows/tests.yml/badge.svg)](https://github.com/cpml-au/dctkit/actions/workflows/tests.yml)
 [![Docs](https://readthedocs.org/projects/dctkit/badge/?version=latest)](https://dctkit.readthedocs.io/en/latest/?badge=latest)
 
-<img src="figures/stanford_bunny.png" alt="Stanford bunny mesh" width="220" />
-<img src="figures/cow.png" alt="Cow mesh" width="260" />
+<img src="figures/stanford_bunny.png" alt="Stanford bunny mesh" width="24%" /> <img src="figures/cow.png" alt="Cow mesh" width="28%" />
 
 `dctkit` implements operators from Algebraic Topology, Discrete Exterior Calculus and
 Discrete Differential Geometry to provide a _mathematical language for building discrete physical models_.
