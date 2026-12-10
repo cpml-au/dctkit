@@ -8,7 +8,7 @@ from jax import Array
 
 @dataclass(frozen=True)
 class Complex:
-    """The simplex counts, connectivity, and Hodge diagonals available to DEC operators."""
+    """Simplex counts, connectivity, and Hodge diagonals for DEC operators."""
 
     dim: int
     counts: tuple[int, ...]
@@ -44,7 +44,8 @@ class Complex:
             if values is not None:
                 diagonal = jnp.asarray(values)
                 if diagonal.shape != (counts[degree],):
-                    raise ValueError(f"star{degree} must have shape ({counts[degree]},)")
+                    raise ValueError(
+                        f"star{degree} must have shape ({counts[degree]},)")
                 stars[degree] = diagonal
 
         edge_ids = jnp.arange(num_edges)

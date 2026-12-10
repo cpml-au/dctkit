@@ -24,8 +24,8 @@ class Cochain():
         coeffs: array of the coefficients of the cochain.
     """
 
-    def __init__(self, dim: int, is_primal: bool, complex: spx.SimplicialComplex | Complex,
-                 coeffs: npt.NDArray | Array):
+    def __init__(self, dim: int, is_primal: bool,
+                 complex: spx.SimplicialComplex | Complex, coeffs: npt.NDArray | Array):
         self.dim = dim
         self.complex = complex
         self.is_primal = is_primal
@@ -258,7 +258,8 @@ def coboundary(c: Cochain) -> Cochain:
     output_degree = degree if c.is_primal else degree - 1
     size = (mesh.counts[output_degree] if isinstance(mesh, Complex)
             else mesh.S[output_degree].shape[0])
-    coeffs = spmm.spmm(boundary, jnp.asarray(c.coeffs), transpose=c.is_primal, shape=size)
+    coeffs = spmm.spmm(boundary, jnp.asarray(c.coeffs),
+                       transpose=c.is_primal, shape=size)
     if not c.is_primal:
         coeffs *= (-1)**degree
     return Cochain(c.dim + 1, c.is_primal, mesh, coeffs)
