@@ -138,3 +138,7 @@ The following projects leverage dctkit as their discrete calculus toolkit. If yo
 ## Acknowledgements
 
 This work is supported by the European Union (European Research Council (ERC), ALPS, 101039481). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the ERC Executive Agency. Neither the European Union nor the granting authority can be held responsible for them.
+
+## License
+
+Copyright © 2022 Computational Physics and Machine Learning Lab. Distributed under the [MIT License](https://github.com/cpml-au/dctkit/blob/master/LICENSE.txt).
